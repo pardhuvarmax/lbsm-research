@@ -289,7 +289,12 @@ class BehavioralEnv:
         # for the resulting state. This ordering — transition before emit — is
         # what makes this call's reward/obs reflect the state the action caused,
         # instead of the state the agent was already in before the action ran.
+        prev_state_idx = self._agent._state_idx
         self._agent._transition()
+        if self._agent._state_idx != prev_state_idx:
+            # Same rule as AdaptiveAgent.step(): don't let the outgoing regime's
+            # emission leak into the incoming regime's AR(1) seed.
+            self._agent._prev_telemetry = None
         rec = self._emit_record(self._t)
         hidden = rec["hidden_state"]
 
